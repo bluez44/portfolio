@@ -4,7 +4,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
 import { SocketIOLogoModel } from "./socketdotio-logo-model";
-import { CanvasErrorBoundary } from "../portfolio/canvas-error-boundary";
+import { CanvasErrorBoundary } from "./canvas-error-boundary";
 
 function TurntableGroup({ children }: { children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null);
