@@ -15,6 +15,8 @@ import {
 } from "./tour-state";
 
 const PAGE_INK = "#1a2570";
+/** Fading from plain `transparent` would pass through grey. */
+const PAPER_CLEAR = "rgba(241,245,253,0)";
 /** The fixed header steps aside once the tour ends this close to the top of the window. */
 const HEADER_CLEARANCE = 90;
 
@@ -38,6 +40,7 @@ export function useTourTimeline({ section, stage, state, onCaption }: TourTimeli
     const tour = state.current;
 
     const ctx = gsap.context(() => {
+      gsap.set(stageEl, { backgroundColor: PAPER_CLEAR });
       const timeline = gsap.timeline({
         defaults: { ease: "power2.inOut" },
         scrollTrigger: {
@@ -53,32 +56,25 @@ export function useTourTimeline({ section, stage, state, onCaption }: TourTimeli
         },
       });
 
-      // Unboxing: flaps open, the laptop rises, the box falls away, the lid opens.
+      // Unboxing. The long flaps lie on top, so they fold out before the short ones. The
+      // laptop rises, the box falls away from under it, and the lid opens on the spot.
       timeline
-        .to(tour, { camera: 1, duration: 1.7, ease: "power1.inOut" }, 0.1)
-        .to(tour, { boxOpen: 1, duration: 1.2 }, 0.3)
-        .to(tour, { lift: 1, duration: 1.25, ease: "none" }, 1.15)
+        .to(tour, { camera: 1, duration: 2, ease: "sine.inOut" }, 0.1)
+        .to(tour.flaps, { front: 1, duration: 1.3, ease: "sine.inOut" }, 0.25)
+        .to(tour.flaps, { back: 1, duration: 1.3, ease: "sine.inOut" }, 0.4)
+        .to(tour.flaps, { right: 1, duration: 1.1, ease: "sine.inOut" }, 0.9)
+        .to(tour.flaps, { left: 1, duration: 1.1, ease: "sine.inOut" }, 1)
         .to(
           "[data-tour-title]",
-          { y: () => window.innerHeight * -0.4, autoAlpha: 0, duration: 0.8, ease: "power1.in" },
-          1.2,
+          { y: () => window.innerHeight * -0.4, autoAlpha: 0, duration: 0.9, ease: "power1.in" },
+          1.4,
         )
-        .to(tour, { boxDrop: 1, duration: 0.8, ease: "power2.in" }, 1.95)
-        .to(
-          tour,
-          {
-            rotateX: 0.17,
-            rotateY: 0.3,
-            rotateZ: 0,
-            x: 1.15,
-            y: -1.35,
-            z: 0,
-            scale: 1,
-            lidOpen: 1,
-            duration: 1.1,
-          },
-          2.55,
-        );
+        .to(tour, { lift: 1, duration: 1.5, ease: "sine.inOut" }, 1.45)
+        .to(tour, { boxDrop: 1, duration: 1.5, ease: "power2.in" }, 1.75)
+        .to(tour, { lidOpen: 1, duration: 1.5, ease: "sine.inOut" }, 2.8)
+        .to(tour, { screenOn: 1, duration: 0.5, ease: "power1.out" }, 3.6)
+        // Nearly open: move in on the laptop as the first project arrives.
+        .to(tour, { approach: 1, duration: 1.2, ease: "sine.inOut" }, 3.85);
 
       const banners = gsap.utils.toArray<HTMLElement>("[data-tour-banner]");
       tourProjects.forEach((project, index) => {
@@ -118,14 +114,17 @@ export function useTourTimeline({ section, stage, state, onCaption }: TourTimeli
         }
       });
 
-      // The lid closes again, now with a free spot on it, and the page turns back to paper.
+      // The lid closes with the laptop standing still, then the laptop tips forward to show the free spot on it,
+      // while the page turns back to paper.
       timeline
         .to(
           stageEl,
-          { backgroundColor: "rgba(241,245,253,0)", color: PAGE_INK, duration: 0.5, ease: "none" },
+          { backgroundColor: PAPER_CLEAR, color: PAGE_INK, duration: 0.5, ease: "none" },
           OUTRO_AT,
         )
         .to(page, { "--header-ink": PAGE_INK, duration: 0.4 }, OUTRO_AT)
+        .to(tour, { screenOn: 0, duration: 0.45, ease: "power1.in" }, OUTRO_AT + 0.6)
+        .to(tour, { lidOpen: 0, duration: 1.3, ease: "sine.inOut" }, OUTRO_AT + 0.05)
         .to(
           tour,
           {
@@ -134,12 +133,12 @@ export function useTourTimeline({ section, stage, state, onCaption }: TourTimeli
             rotateZ: -0.06,
             x: 0,
             y: () => (window.innerWidth < window.innerHeight ? -0.3 : -1),
-            lidOpen: 0,
-            duration: 1.2,
+            duration: 1.5,
+            ease: "sine.inOut",
           },
-          OUTRO_AT,
+          OUTRO_AT + 1.25,
         )
-        .to({}, { duration: 0.6 }, TOUR_DURATION - 0.6);
+        .to({}, { duration: 0.4 }, TOUR_DURATION - 0.4);
     }, sectionEl);
 
     const headerWatch = new IntersectionObserver(

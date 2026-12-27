@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { StickerName } from "../stickers";
+import type { TourState } from "../tour-state";
 import {
   canvasTexture,
   DISPLAY_FONT,
@@ -14,6 +15,9 @@ const WIDTH = 4.7;
 const HEIGHT = 2.5;
 const DEPTH = 3.5;
 const BOARD = 0.05;
+/** Radians from lying shut, up and over the edge, to hanging down outside the box. */
+const LONG_FLAP_SWING = 3.93;
+const SHORT_FLAP_SWING = 4.03;
 const CARDBOARD = "#d99a56";
 const CARDBOARD_INSIDE = "#c98842";
 const BARCODE_GAPS = [5, 9, 4, 12, 6];
@@ -77,7 +81,7 @@ function placed(
   ctx.restore();
 }
 
-/** The shipping box. `open` runs from 0 (taped shut) to 1 (all four flaps folded out). */
+/** The shipping box. Each flap runs from 0 (taped shut) to 1 (folded out). */
 export function createCarton(images: StickerImages) {
   const group = new THREE.Group();
   const printed = (map: THREE.Texture) =>
@@ -238,10 +242,12 @@ export function createCarton(images: StickerImages) {
     hinge.add(tape);
   }
 
-  const setOpen = (open: number) => {
-    frontFlap.rotation.x = backFlap.rotation.x = open * -2.35;
-    rightFlap.rotation.x = leftFlap.rotation.x = -Math.max(0, (open - 0.35) / 0.65) * 2.25;
+  const setFlaps = ({ front: f, back, right, left }: TourState["flaps"]) => {
+    frontFlap.rotation.x = f * LONG_FLAP_SWING;
+    backFlap.rotation.x = back * LONG_FLAP_SWING;
+    rightFlap.rotation.x = right * SHORT_FLAP_SWING;
+    leftFlap.rotation.x = left * SHORT_FLAP_SWING;
   };
 
-  return { group, setOpen };
+  return { group, setFlaps };
 }
