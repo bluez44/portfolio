@@ -182,7 +182,11 @@ export function createLaptop(images: StickerImages, environment: THREE.Texture) 
   );
   bezel.rotation.x = Math.PI / 2;
   bezel.position.set(0, -0.004, DEPTH / 2);
-  const screenMaterial = new THREE.MeshBasicMaterial({ color: "#15171c", toneMapped: false });
+  const screenMaterial = new THREE.MeshBasicMaterial({
+    // A 1px stand-in keeps the shader the same once the real pictures arrive.
+    map: canvasTexture(1, 1, (ctx) => ctx.fillRect(0, 0, 1, 1)),
+    toneMapped: false,
+  });
   const screen = new THREE.Mesh(
     flatPanel(WIDTH - 0.36, (WIDTH - 0.36) * 0.625, 0.07),
     screenMaterial,
@@ -199,15 +203,12 @@ export function createLaptop(images: StickerImages, environment: THREE.Texture) 
     setLidFace(face: keyof typeof lidFaces) {
       lidMaterial.map = lidFaces[face];
     },
-    setScreen(texture: THREE.Texture) {
-      if (screenMaterial.map === texture) return;
-      // The first picture adds a texture lookup to the shader; later ones only swap it.
-      if (!screenMaterial.map) {
-        screenMaterial.color.set("#ffffff");
-        screenMaterial.needsUpdate = true;
-      }
+    setScreen(texture: THREE.Texture, brightness: number) {
       screenMaterial.map = texture;
+      screenMaterial.color.setScalar(brightness);
     },
+    /** Every texture the laptop swaps in later, so they can be uploaded ahead of time. */
+    spareTextures: Object.values(lidFaces),
     dispose() {
       Object.values(lidFaces).forEach((texture) => texture.dispose());
     },

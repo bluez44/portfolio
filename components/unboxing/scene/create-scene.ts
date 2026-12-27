@@ -9,6 +9,10 @@ import { loadCanvasFonts, loadStickerImages } from "./textures";
 
 /** Distance in front of the camera at which the laptop hangs once it has left the box. */
 const RIG_DISTANCE = 14.65;
+const LAPTOP_IN_BOX = 0.55;
+const SCALE_IN_BOX = 0.68;
+/** How far the laptop rises out of the box, in world units. */
+const CLIMB = 1.2;
 const MAX_PIXEL_RATIO = 1.75;
 
 export interface UnboxingScene {
@@ -18,7 +22,6 @@ export interface UnboxingScene {
   dispose: () => void;
 }
 
-const smoothstep = (value: number) => value * value * (3 - 2 * value);
 const lerp = (from: number, to: number, amount: number) => from + (to - from) * amount;
 
 function disposeObject(root: THREE.Object3D) {
@@ -31,6 +34,17 @@ function disposeObject(root: THREE.Object3D) {
     for (const material of materials) {
       if ("map" in material && material.map instanceof THREE.Texture) material.map.dispose();
       material.dispose();
+    }
+  });
+}
+
+/** Uploads textures now rather than on first sight, which would stutter mid-scroll. */
+function uploadTextures(renderer: THREE.WebGLRenderer, root: THREE.Object3D) {
+  root.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    const { material } = object;
+    if ("map" in material && material.map instanceof THREE.Texture) {
+      renderer.initTexture(material.map);
     }
   });
 }
@@ -106,9 +120,10 @@ export async function createUnboxingScene(
       for (const item of ordered) {
         item.companion.visible = false;
         rig.add(item.companion);
-        // Upload now rather than on first sight, which would stutter mid-scroll.
         renderer.initTexture(item.screen);
+        uploadTextures(renderer, item.companion);
       }
+      renderer.compile(scene, camera);
       media = ordered;
     })
     .catch((error: unknown) => console.warn("Project pictures failed to load", error));
@@ -118,7 +133,7 @@ export async function createUnboxingScene(
   const cameraEnd = new THREE.Vector3();
   const target = new THREE.Vector3();
   const position = new THREE.Vector3();
-  const inBox = new THREE.Vector3();
+  const aboveBox = new THREE.Vector3();
   const rotation = new THREE.Quaternion();
   const boxRotation = new THREE.Quaternion();
   const toCamera = new THREE.Quaternion();
@@ -149,9 +164,10 @@ export async function createUnboxingScene(
     carton.group.rotation.y = turn;
     carton.group.position.y = state.boxDrop * -13;
     carton.group.visible = state.boxDrop < 0.995;
-    carton.setOpen(state.boxOpen);
-    floorMaterial.opacity = 0.24 * (1 - state.boxDrop);
-    floor.visible = state.boxDrop < 0.99;
+    carton.setFlaps(state.flaps);
+    // The shadow lets go of the ground well before the box is out of sight.
+    floorMaterial.opacity = 0.24 * Math.max(0, 1 - state.boxDrop * 4);
+    floor.visible = floorMaterial.opacity > 0;
     return turn;
   };
 
@@ -171,25 +187,26 @@ export async function createUnboxingScene(
     );
     let scale = state.scale * (portrait ? 0.52 : 1.02);
 
-    if (state.lift < 1) {
-      // Straight up out of the box first, then across to its place in front of the camera.
-      const rise = smoothstep(Math.min(1, state.lift / 0.5));
-      const handover = smoothstep(Math.max(0, (state.lift - 0.35) / 0.65));
-      rig.worldToLocal(inBox.set(0, 0.55 + rise * 3.3, 0));
-      position.lerpVectors(inBox, position, handover);
+    if (state.approach < 1) {
+      // Until the approach, the laptop stays straight above the spot where it lay in the box,
+      // at the same size and angle, and opens right there.
+      rig.worldToLocal(aboveBox.set(0, LAPTOP_IN_BOX + state.lift * CLIMB, 0));
+      position.lerpVectors(aboveBox, position, state.approach);
       toCamera.copy(camera.quaternion).invert();
       boxRotation.setFromEuler(euler.set(0, boxTurn, 0)).premultiply(toCamera);
-      rotation.slerpQuaternions(boxRotation, rotation, handover);
-      scale = lerp(0.68, scale, handover);
+      // Not slerpQuaternions(boxRotation, rotation, …) into `rotation`: that overwrites its own
+      // target, so the laptop would keep its old angle and snap at the end.
+      rotation.copy(boxRotation.slerp(rotation, state.approach));
+      scale = lerp(SCALE_IN_BOX, scale, state.approach);
     }
 
-    laptop.group.visible = state.boxOpen > 0.03;
+    laptop.group.visible = state.flaps.front > 0.03;
     laptop.group.position.copy(position);
     laptop.group.quaternion.copy(rotation);
     laptop.group.scale.setScalar(scale);
     laptop.setLidOpen(state.lidOpen);
     laptop.setLidFace(state.time > OUTRO_AT - 0.2 ? "your-logo" : "git-push");
-    if (media.length) laptop.setScreen(media[screenAt(state.time)].screen);
+    if (media.length) laptop.setScreen(media[screenAt(state.time)].screen, state.screenOn);
   };
 
   const placeCompanions = (seconds: number, idle: number, portrait: boolean) => {
@@ -243,6 +260,10 @@ export async function createUnboxingScene(
   };
 
   resize();
+  // Draw everything once, unseen, so shaders and textures are ready before the first scroll.
+  placeCamera(host.clientWidth < host.clientHeight);
+  laptop.spareTextures.forEach((texture) => renderer.initTexture(texture));
+  renderer.render(scene, camera);
   render(0);
   host.append(renderer.domElement);
 
