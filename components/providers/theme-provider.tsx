@@ -9,12 +9,13 @@ export function ThemeProvider({
   ...props
 }: ComponentProps<typeof NextThemesProvider>) {
   const pathname = usePathname();
-  const isGraduation = pathname?.startsWith("/graduation");
+  // The portfolio and the invitation are designed for light only.
+  const isLightOnly = pathname === "/" || pathname?.startsWith("/graduation");
 
   return (
     <NextThemesProvider
       {...props}
-      forcedTheme={isGraduation ? "light" : undefined}
+      forcedTheme={isLightOnly ? "light" : undefined}
     >
       {children}
     </NextThemesProvider>

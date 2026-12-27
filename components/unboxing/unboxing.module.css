@@ -1,0 +1,747 @@
+/* The portfolio page: grid paper, fat round type, stickers. Light only. */
+
+.page {
+  --page-ink: #1a2570;
+  --cobalt: #2b46ff;
+  --orange: #ef4e2b;
+  --yellow: #ffd83d;
+  --page-paper: #f1f5fd;
+  --grid-line: #cbd8f1;
+  --grid: 88px;
+  --gutter: clamp(20px, 4.5vw, 70px);
+  --fat: var(--font-bagel), var(--font-shantell), sans-serif;
+  --hand: var(--font-shantell), cursive;
+  --header-ink: #1a2570;
+
+  position: relative;
+  z-index: 2;
+  overflow-x: clip;
+  color: var(--page-ink);
+  font: 500 18px/1.6 var(--font-hanken), var(--font-hanken-vi), sans-serif;
+  background-color: var(--page-paper);
+  background-image:
+    linear-gradient(var(--grid-line) 2px, transparent 2px),
+    linear-gradient(90deg, var(--grid-line) 2px, transparent 2px);
+  background-size: var(--grid) var(--grid);
+}
+
+.page :is(h1, h2, h3) {
+  font-family: var(--fat);
+  font-weight: 400;
+  line-height: 0.95;
+  color: var(--cobalt);
+  text-wrap: balance;
+}
+
+.page h2 {
+  font-size: clamp(56px, 9.6vw, 158px);
+}
+
+.page h3 {
+  font-size: clamp(28px, 2.6vw, 42px);
+}
+
+.page mark {
+  padding: 0.12em 0.5em;
+  background: var(--yellow);
+  color: var(--page-ink);
+  font: 700 1em/1.7 var(--hand);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.page :is(a, button, input, textarea):focus-visible {
+  outline: 4px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.wrap {
+  position: relative;
+  width: min(1320px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.lead {
+  margin-top: 20px;
+  font-size: 20px;
+}
+
+.links {
+  display: flex;
+  gap: 24px;
+  font-weight: 700;
+}
+
+.links a {
+  padding: 9px 0;
+}
+
+.links a,
+.timeline a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.timeline a {
+  text-underline-offset: 4px;
+}
+
+/* ── header ─────────────────────────────────────────────────── */
+
+.header {
+  position: fixed;
+  z-index: 9;
+  inset: 0 0 auto;
+  display: flex;
+  gap: 26px;
+  padding: calc(16px + env(safe-area-inset-top)) var(--gutter) 16px;
+  color: var(--header-ink);
+  font: 700 17px var(--hand);
+  transition:
+    opacity 0.2s,
+    visibility 0.2s;
+}
+
+.header a {
+  padding: 10px 0;
+  /* The timeline animates the colour; a second transition would lag behind it. */
+  transition: none;
+}
+
+.header a:first-child {
+  margin-right: auto;
+}
+
+.header a:hover {
+  text-decoration: underline;
+}
+
+.page[data-past-tour] .header {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ── tour ───────────────────────────────────────────────────── */
+
+.tour {
+  position: relative;
+}
+
+.anchor {
+  position: absolute;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.canvas {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+
+.canvas[data-ready] {
+  opacity: 1;
+}
+
+.canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stage .title {
+  position: absolute;
+  z-index: 1;
+  inset: 11svh 0 auto;
+  text-align: center;
+  font-size: min(14.2vw, 31svh);
+  white-space: nowrap;
+}
+
+.banner {
+  position: absolute;
+  z-index: 1;
+  top: 8svh;
+  left: 0;
+  visibility: hidden;
+  white-space: nowrap;
+  font: 400 27vw/0.9 var(--fat);
+  will-change: transform;
+}
+
+.intro,
+.caption,
+.outro {
+  position: absolute;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.intro[data-active],
+.caption[data-active],
+.outro[data-active] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.intro {
+  left: var(--gutter);
+  bottom: 7svh;
+  width: min(330px, 80vw);
+}
+
+.caption {
+  left: var(--gutter);
+  bottom: 5svh;
+  width: min(350px, 90vw);
+}
+
+.caption h2 {
+  font-size: 46px;
+  color: inherit;
+}
+
+.caption p {
+  margin-top: 12px;
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+.caption small {
+  display: block;
+  margin-top: 4px;
+  font: 600 14px/1.4 var(--hand);
+}
+
+.caption .links {
+  margin-top: 6px;
+}
+
+.outro {
+  inset: 11svh 0 auto;
+  width: min(1100px, 92vw);
+  margin-inline: auto;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--cobalt);
+  font: 400 clamp(46px, 7vw, 112px)/0.95 var(--fat);
+}
+
+/* ── packing tape ───────────────────────────────────────────── */
+
+.tape {
+  position: relative;
+  z-index: 5;
+  overflow: hidden;
+  padding: 9px 0;
+  background: var(--orange);
+  color: #1c0b06;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgb(26 37 112 / 0.16);
+}
+
+.tape > div {
+  display: inline-flex;
+  font: 400 27px/1.3 var(--fat);
+  animation: tape 60s linear infinite;
+}
+
+.tape span {
+  display: inline-flex;
+  align-items: center;
+  gap: 44px;
+  padding-right: 44px;
+}
+
+.tape img {
+  width: auto;
+  max-width: none;
+  height: 50px;
+}
+
+@keyframes tape {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ── paper, tape strips, stickers ───────────────────────────── */
+
+.paper {
+  position: relative;
+  background: #fff;
+  box-shadow: 0 18px 44px rgb(26 37 112 / 0.16);
+}
+
+.strip {
+  position: absolute;
+  z-index: 3;
+  top: -20px;
+  width: 150px;
+  height: 42px;
+  background: rgb(239 78 43 / 0.82);
+  clip-path: polygon(0 8%, 3% 0, 97% 4%, 100% 12%, 98% 40%, 100% 70%, 97% 100%, 2% 96%, 0 60%, 2% 34%);
+}
+
+.page .sticker {
+  position: absolute;
+  height: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  filter: drop-shadow(0 5px 7px rgb(26 37 112 / 0.28));
+}
+
+.page .sticker:active {
+  cursor: grabbing;
+}
+
+/* On touch screens a vertical swipe that starts on a sticker must still scroll the page. */
+@media (pointer: coarse) {
+  .page .sticker {
+    touch-action: pan-y;
+  }
+}
+
+/* ── about ──────────────────────────────────────────────────── */
+
+.about {
+  padding: 120px 0 60px;
+}
+
+.aboutGrid {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 70px;
+  align-items: center;
+}
+
+.polaroid {
+  padding: 18px 18px 74px;
+  rotate: -4deg;
+}
+
+.polaroid > img:not(.sticker) {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1.05;
+  object-fit: cover;
+  object-position: 46% 50%;
+}
+
+.polaroid > p {
+  position: absolute;
+  inset: auto 0 18px;
+  text-align: center;
+  font: 700 24px var(--hand);
+}
+
+.aboutText p {
+  max-width: 36em;
+  margin-top: 22px;
+  font-size: 20px;
+}
+
+/* ── tools ──────────────────────────────────────────────────── */
+
+.tools {
+  padding: 90px 0;
+}
+
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 34px 22px;
+  margin-top: 44px;
+  padding: 46px 40px 54px;
+  background: #dfe8fb;
+  border: 3px dashed #9db3e6;
+  border-radius: 26px;
+}
+
+.sheet li {
+  text-align: center;
+  font: 600 16px/1.3 var(--hand);
+}
+
+.sheet li > span {
+  display: grid;
+  place-items: center;
+  height: 118px;
+  margin-bottom: 10px;
+}
+
+.sheet .sticker {
+  position: relative;
+  width: auto;
+  max-width: 122px;
+  max-height: 112px;
+}
+
+/* ── tracking history ───────────────────────────────────────── */
+
+.tracking {
+  padding: 120px 0;
+}
+
+.timeline {
+  margin-top: 54px;
+  padding: clamp(28px, 5vw, 70px);
+}
+
+.timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 200px 110px 1fr;
+  gap: 34px;
+  align-items: start;
+  padding-bottom: 54px;
+}
+
+.timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.timeline li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50px;
+  bottom: -46px;
+  left: 288px;
+  border-left: 6px dotted var(--orange);
+}
+
+.dates {
+  padding-top: 26px;
+  text-align: right;
+  font: 700 19px/1.4 var(--hand);
+}
+
+.stop {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 96px;
+}
+
+.stop img {
+  width: auto;
+  max-width: 104px;
+  height: auto;
+  max-height: 92px;
+  filter: drop-shadow(0 4px 6px rgb(26 37 112 / 0.3));
+}
+
+.timeline p {
+  max-width: 38em;
+  margin-top: 8px;
+}
+
+/* ── contact: the shipping label ────────────────────────────── */
+
+.contact {
+  padding: 60px 0 140px;
+}
+
+.contact h2 {
+  margin-bottom: 60px;
+  text-align: center;
+}
+
+.labelWrap {
+  position: relative;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.label {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 5px solid var(--page-ink);
+  rotate: -1.5deg;
+}
+
+.label > div {
+  padding: clamp(22px, 3vw, 40px);
+  border: solid var(--page-ink);
+  border-width: 0 0 5px;
+}
+
+.label > div:first-child {
+  border-right-width: 5px;
+}
+
+.label h3 {
+  margin: 14px 0 6px;
+}
+
+.label .email,
+.label .contents,
+.label .labelFooter {
+  grid-column: 1 / -1;
+}
+
+.email a {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--orange);
+  font: 400 clamp(27px, 5.9vw, 80px)/1.1 var(--fat);
+}
+
+.email a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 6px;
+}
+
+.field {
+  margin-top: 16px;
+}
+
+.contents .field {
+  margin-top: 0;
+}
+
+.field label {
+  display: block;
+  font: 700 17px/1.4 var(--hand);
+}
+
+.field :is(input, textarea) {
+  display: block;
+  width: 100%;
+  padding: 8px 2px;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px dotted var(--page-ink);
+  border-radius: 0;
+  font-size: 18px;
+}
+
+.page .field :is(input, textarea):focus-visible {
+  outline-width: 3px;
+  outline-offset: 0;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field ::placeholder {
+  color: #5b659e;
+  opacity: 1;
+}
+
+.error {
+  margin-top: 6px;
+  color: #b8320f;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  margin-top: 22px;
+}
+
+.send button {
+  padding: 10px 26px 12px;
+  background: var(--cobalt);
+  color: #fff;
+  border-radius: 10px;
+  font: 400 26px/1.2 var(--fat);
+  transition:
+    background 0.18s,
+    rotate 0.18s;
+}
+
+.send button:hover:not(:disabled) {
+  background: var(--page-ink);
+  rotate: -2deg;
+}
+
+.send button:disabled {
+  opacity: 0.6;
+}
+
+.send p {
+  font-weight: 700;
+}
+
+.label .labelFooter {
+  display: flex;
+  gap: 24px 40px;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+}
+
+.barcode {
+  width: 340px;
+  height: 58px;
+  background: repeating-linear-gradient(
+    90deg,
+    #25262c 0 3px,
+    transparent 3px 7px,
+    #25262c 7px 8px,
+    transparent 8px 12px,
+    #25262c 12px 17px,
+    transparent 17px 20px
+  );
+}
+
+.page .cornerSticker {
+  top: -66px;
+  right: -46px;
+  width: 140px;
+}
+
+.page .sideSticker {
+  bottom: 36px;
+  left: -62px;
+  width: 92px;
+}
+
+/* ── small screens ──────────────────────────────────────────── */
+
+@media (max-width: 860px) {
+  .page {
+    --grid: 56px;
+    font-size: 17px;
+  }
+
+  .header {
+    gap: 18px;
+  }
+
+  .stage .title {
+    top: 9svh;
+    font-size: 21.5vw;
+    line-height: 0.88;
+    white-space: normal;
+  }
+
+  .banner {
+    top: 11svh;
+    font-size: 40vw;
+  }
+
+  .intro {
+    bottom: 4svh;
+  }
+
+  .caption {
+    bottom: 3svh;
+  }
+
+  .caption h2 {
+    font-size: 38px;
+  }
+
+  .caption p {
+    margin-top: 8px;
+    font-size: 17px;
+  }
+
+  .tape > div {
+    font-size: 21px;
+  }
+
+  .tape img {
+    height: 38px;
+  }
+
+  .aboutGrid {
+    grid-template-columns: 1fr;
+    gap: 50px;
+  }
+
+  .sheet {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px 10px;
+    padding: 28px 16px;
+  }
+
+  .sheet li > span {
+    height: 84px;
+  }
+
+  .sheet .sticker {
+    max-width: 84px;
+    max-height: 80px;
+  }
+
+  .timeline li {
+    grid-template-columns: 78px 1fr;
+    gap: 4px 18px;
+  }
+
+  .timeline li:not(:last-child)::after {
+    top: 40px;
+    bottom: -10px;
+    left: 36px;
+  }
+
+  .dates {
+    grid-row: 1;
+    grid-column: 2;
+    padding: 0;
+    text-align: left;
+  }
+
+  .stop {
+    grid-row: 1 / 3;
+    height: 74px;
+  }
+
+  .stop img {
+    max-width: 74px;
+  }
+
+  .label {
+    grid-template-columns: 1fr;
+  }
+
+  .label > div:first-child {
+    border-right-width: 0;
+  }
+
+  .label .labelFooter {
+    flex-wrap: wrap;
+  }
+
+  .barcode {
+    width: 100%;
+  }
+
+  .page .cornerSticker {
+    top: -52px;
+    right: -14px;
+    width: 96px;
+  }
+
+  .page .sideSticker {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tape > div {
+    animation: none;
+  }
+}

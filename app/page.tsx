@@ -1,15 +1,6 @@
-import { Header } from "@/components/portfolio/header";
-import { Hero } from "@/components/portfolio/hero";
-import { About } from "@/components/portfolio/about";
-import { Skills } from "@/components/portfolio/skills";
-import { Projects } from "@/components/portfolio/projects";
-import { Experience } from "@/components/portfolio/experience";
-import { Education } from "@/components/portfolio/education";
-import { Contact } from "@/components/portfolio/contact";
-import { Footer } from "@/components/portfolio/footer";
-import { SceneLoadingGate } from "@/components/portfolio/scene-loading-gate";
+import { UnboxingPage } from "@/components/unboxing/unboxing-page";
+import { GITHUB_HREF, LINKEDIN_HREF } from "@/components/unboxing/content";
 import { VisitorTracker } from "@/components/VisitorTracker";
-import { education, socials } from "@/lib/portfolio-data";
 import { SITE_URL } from "@/lib/site";
 
 const jsonLd = {
@@ -29,10 +20,10 @@ const jsonLd = {
         addressLocality: "Ho Chi Minh City",
         addressCountry: "VN",
       },
-      alumniOf: education.map((entry) => ({
+      alumniOf: {
         "@type": "CollegeOrUniversity",
-        name: entry.school,
-      })),
+        name: "VNUHCM - Ho Chi Minh University of Technology (HCMUT)",
+      },
       knowsAbout: [
         "React",
         "Next.js",
@@ -42,9 +33,7 @@ const jsonLd = {
         "Node.js",
         "TypeScript",
       ],
-      sameAs: socials
-        .map((social) => social.href)
-        .filter((href) => href.startsWith("http")),
+      sameAs: [GITHUB_HREF, LINKEDIN_HREF],
     },
     {
       "@type": "WebSite",
@@ -67,18 +56,7 @@ export default function Home() {
         }}
       />
       <VisitorTracker />
-      <Header />
-      <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Experience />
-        <Education />
-        <Contact />
-      </main>
-      <Footer />
-      <SceneLoadingGate />
+      <UnboxingPage />
     </>
   );
 }
